@@ -61,6 +61,7 @@ html = f"""<!DOCTYPE html>
   .card {{
     background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
     padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+    min-width: 0; max-width: 100%;
   }}
   .card-head {{
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
@@ -68,8 +69,10 @@ html = f"""<!DOCTYPE html>
   }}
   .card h2 {{ font-size: 1.12rem; font-weight: 700; }}
   .card .hint {{ font-size: 0.82rem; color: var(--muted); }}
-  .grid-2 {{ display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }}
-  @media (max-width: 900px) {{ .grid-2 {{ grid-template-columns: 1fr; }} }}
+  .grid-2 {{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }}
+  .grid-2 > * {{ min-width: 0; }}
+  @media (max-width: 900px) {{ .grid-2 {{ grid-template-columns: minmax(0, 1fr); }} }}
+  @media (max-width: 600px) {{ body {{ padding: 12px; }} .card {{ padding: 14px; }} }}
   .tabs {{ display: flex; flex-wrap: wrap; gap: 6px; }}
   .tab {{
     border: 1px solid var(--border); background: #f8fafc; color: var(--muted);
@@ -82,7 +85,9 @@ html = f"""<!DOCTYPE html>
   th:first-child, td:first-child {{ text-align: left; }}
   th {{ font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: #f8fafc; }}
   tbody tr:hover {{ background: #f8fafc; }}
-  .table-wrap {{ overflow-x: auto; }}
+  .grid-2 table {{ font-size: 0.8rem; }}
+  .grid-2 th, .grid-2 td {{ padding: 8px 7px; }}
+  .table-wrap {{ width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }}
   .bar-row {{ margin-bottom: 11px; }}
   .bar-meta {{ display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 4px; font-weight: 600; }}
   .bar-track {{ height: 12px; background: #e2e8f0; border-radius: 6px; overflow: hidden; }}
@@ -158,7 +163,7 @@ html = f"""<!DOCTYPE html>
       <div class="card-head">
         <div>
           <h2>Data-Driven Markov Chain (Removal Effects)</h2>
-          <span class="hint">Exact absorbing matrix <code>(I &minus; Q)&supmin;&sup1;R</code> &bull; Baseline conversion prob: <strong>33.82%</strong></span>
+          <span class="hint">Exact absorbing matrix <code>(I &minus; Q)<sup>&minus;1</sup>R</code> &bull; Baseline conversion prob: <strong>33.82%</strong></span>
         </div>
       </div>
       <div class="table-wrap">
