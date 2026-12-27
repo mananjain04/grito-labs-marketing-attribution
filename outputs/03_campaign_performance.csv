@@ -1,0 +1,11 @@
+campaign_id,campaign_name,channel,objective,spend_usd,impressions,clicks,ctr_pct,cpc_usd,conversions,revenue_usd,cac_usd,roas,performance_tier
+CMP-EM-02,Email - Cohort Launch Promo,Email Marketing,Conversion,3999.97,199087,12131,6.09,0.33,271,64306.76,14.76,16.08,High Performer
+CMP-OC-02,Organic - YouTube SQL Tutorials,Organic Content,Organic,2999.97,465546,17350,3.73,0.17,137,33527.06,21.9,11.18,High Performer
+CMP-EM-01,Email - Free Workshop Drip,Email Marketing,Retention,5499.97,260336,16071,6.17,0.34,221,50528.41,24.89,9.19,High Performer
+CMP-OC-01,Organic - SEO Roadmap Guides,Organic Content,Organic,3500.09,526636,19760,3.75,0.18,131,29784.0,26.72,8.51,High Performer
+CMP-PS-02,Search - Data Analytics Career,Paid Search,Conversion,12000.01,181609,8485,4.67,1.41,333,79561.21,36.04,6.63,High Performer
+CMP-PS-01,Search - SQL & Python Bootcamp,Paid Search,Conversion,16000.0,236568,11300,4.78,1.42,296,69927.63,54.05,4.37,High Performer
+CMP-SM-02,Instagram - Student Reels,Social Media,Awareness,10999.94,720593,13251,1.84,0.83,51,12140.73,215.69,1.1,Underperformer
+CMP-SM-01,LinkedIn - Analytics Case Studies,Social Media,Awareness,14000.05,891043,16750,1.88,0.84,46,12071.78,304.35,0.86,Underperformer
+CMP-DA-01,Display - Broad Retargeting,Display Ads,Awareness,19000.0,1660644,9856,0.59,1.93,21,4101.33,904.76,0.22,Underperformer
+CMP-DA-02,Display - Tech News Banners,Display Ads,Awareness,15000.01,1344304,7923,0.59,1.89,15,3286.48,1000.0,0.22,Underperformer

@@ -1,0 +1,4 @@
+table_name,total_rows,null_key_rows,duplicate_ids,min_date,max_date
+touchpoints,13355,0,0,2026-01-01 07:47:00,2026-06-29 20:15:00
+channel_daily_metrics,1720,0,0,2026-01-01,2026-06-30
+customers,4500,0,0,2026-01-01,2026-06-14

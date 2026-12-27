@@ -1,0 +1,11 @@
+campaign_id,campaign_name,channel,objective,start_date,end_date,budget_usd
+CMP-PS-01,Search - SQL & Python Bootcamp,Paid Search,Conversion,2026-01-01,2026-06-30,16000
+CMP-PS-02,Search - Data Analytics Career,Paid Search,Conversion,2026-01-15,2026-06-30,12000
+CMP-SM-01,LinkedIn - Analytics Case Studies,Social Media,Awareness,2026-01-01,2026-06-30,14000
+CMP-SM-02,Instagram - Student Reels,Social Media,Awareness,2026-02-01,2026-06-30,11000
+CMP-EM-01,Email - Free Workshop Drip,Email Marketing,Retention,2026-01-01,2026-06-30,5500
+CMP-EM-02,Email - Cohort Launch Promo,Email Marketing,Conversion,2026-02-15,2026-06-30,4000
+CMP-DA-01,Display - Broad Retargeting,Display Ads,Awareness,2026-01-01,2026-06-30,19000
+CMP-DA-02,Display - Tech News Banners,Display Ads,Awareness,2026-01-01,2026-06-30,15000
+CMP-OC-01,Organic - SEO Roadmap Guides,Organic Content,Organic,2026-01-01,2026-06-30,3500
+CMP-OC-02,Organic - YouTube SQL Tutorials,Organic Content,Organic,2026-01-01,2026-06-30,3000

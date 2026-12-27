@@ -1,0 +1,16 @@
+journey_path,path_length,conversions,total_revenue_usd,avg_order_value_usd
+Paid Search,1,57,13369.8,234.56
+Social Media -> Paid Search,2,55,12565.08,228.46
+Social Media -> Email Marketing,2,46,10123.28,220.07
+Display Ads -> Paid Search,2,41,9377.49,228.72
+Organic Content,1,38,9564.79,251.71
+Social Media,1,31,7502.54,242.02
+Email Marketing,1,24,5121.44,213.39
+Paid Search -> Email Marketing,2,23,5965.12,259.35
+Paid Search -> Paid Search,2,23,5928.79,257.77
+Organic Content -> Paid Search,2,22,4677.07,212.59
+Display Ads -> Email Marketing,2,19,4912.92,258.57
+Email Marketing -> Paid Search,2,19,4841.95,254.84
+Social Media -> Email Marketing -> Email Marketing,3,19,4159.93,218.94
+Social Media -> Organic Content,2,16,4530.54,283.16
+Social Media -> Email Marketing -> Paid Search,3,16,3888.73,243.05
