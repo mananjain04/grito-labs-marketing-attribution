@@ -122,7 +122,8 @@ html = f"""<!DOCTYPE html>
         <span class="hint">Switch models to see how channel credit &amp; ROAS shift across First-Touch, Last-Touch, Linear, and Position-Based (40/20/40)</span>
       </div>
       <div class="tabs" id="model-tabs">
-        <button class="tab active" data-model="position_based">Position-Based (40/20/40)</button>
+        <button class="tab active" data-model="markov">Markov Chain (Data-Driven)</button>
+        <button class="tab" data-model="position_based">Position-Based (40/20/40)</button>
         <button class="tab" data-model="first_touch">First-Touch</button>
         <button class="tab" data-model="last_touch">Last-Touch</button>
         <button class="tab" data-model="linear">Linear</button>
@@ -148,9 +149,61 @@ html = f"""<!DOCTYPE html>
     </div>
     <div class="callout">
       <strong>Key Insight:</strong> Under Last-Touch alone, <strong>Social Media</strong> looks unprofitable (0.97&times; ROAS).
-      Under <strong>First-Touch</strong> (4.64&times;) and <strong>Position-Based</strong> (2.84&times;), Social Media is clearly a primary top-of-funnel acquisition engine feeding <code>Paid Search</code> and <code>Email Marketing</code> conversions.
+      Under <strong>First-Touch</strong> (4.64&times;), <strong>Position-Based</strong> (2.84&times;), and data-driven <strong>Markov Chain</strong> (2.86&times;, 44.9% removal effect), Social Media is clearly a primary acquisition engine feeding <code>Paid Search</code> and <code>Email Marketing</code> conversions.
     </div>
   </section>
+
+  <div class="grid-2">
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Data-Driven Markov Chain (Removal Effects)</h2>
+          <span class="hint">Exact absorbing matrix <code>(I &minus; Q)&supmin;&sup1;R</code> &bull; Baseline conversion prob: <strong>33.82%</strong></span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="markov-table">
+          <thead>
+            <tr>
+              <th>Channel</th>
+              <th>Prob w/o Ch.</th>
+              <th>Removal Effect</th>
+              <th>Share</th>
+              <th>Markov Rev</th>
+              <th>ROAS</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Elasticity Sensitivity Analysis</h2>
+          <span class="hint">Risk-adjusted lift range across diminishing-returns assumptions (&alpha;)</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="sens-table">
+          <thead>
+            <tr>
+              <th>Scenario</th>
+              <th>Projected Rev</th>
+              <th>Lift</th>
+              <th>Blended ROAS</th>
+              <th>Lowest Ch.</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <strong>Robustness Check:</strong> <strong>Display Ads</strong> remains the lowest-ROAS channel under <em>all 5 attribution models</em> and <em>all 3 elasticity scenarios</em> (&alpha; = 0.70, 0.85, 1.00).
+      </div>
+    </section>
+  </div>
 
   <div class="grid-2">
     <section class="card">
@@ -270,6 +323,8 @@ html = f"""<!DOCTYPE html>
       <img class="chart-img" src="../outputs/charts/02_roas_and_cac.png" alt="ROAS and CAC">
       <img class="chart-img" src="../outputs/charts/03_top_journey_paths.png" alt="Top Journey Paths">
       <img class="chart-img" src="../outputs/charts/04_budget_reallocation.png" alt="Budget Reallocation">
+      <img class="chart-img" src="../outputs/charts/06_markov_removal_effect.png" alt="Markov Removal Effect and Transition Matrix">
+      <img class="chart-img" src="../outputs/charts/07_sensitivity_analysis.png" alt="Elasticity Sensitivity Analysis">
     </div>
     <img class="chart-img" style="margin-top: 16px;" src="../outputs/charts/05_monthly_trend.png" alt="Monthly Spend vs Revenue Trend">
   </section>
@@ -292,8 +347,8 @@ html = f"""<!DOCTYPE html>
       </div>
     </div>
     <div class="callout" style="border-left-color: var(--green); background: #f0fdf4; color: #14532d;">
-      <strong>Days 61–90 · Algorithmic Attribution &amp; Scale</strong><br>
-      Move beyond rule-based attribution to data-driven <strong>Markov Chain removal effects</strong> and <strong>Shapley Value</strong> scoring on live CRM logs. Review monthly blended ROAS against the <strong>4.16&times;</strong> target benchmark.
+      <strong>Days 61–90 · Calibrate on Live CRM &amp; Scale</strong><br>
+      Recalibrate the <strong>Markov Chain removal-effect model</strong> (already implemented in <code>scripts/markov_attribution.py</code>) on live CRM logs and validate against <strong>Shapley Value</strong> scoring. Track monthly blended ROAS against the <strong>4.16&times;</strong> base-case target (range: <strong>4.01&times;–4.32&times;</strong>).
     </div>
   </section>
 
@@ -381,17 +436,40 @@ document.querySelectorAll("#model-tabs .tab").forEach(btn => {{
     renderAttribution(btn.dataset.model);
   }});
 }});
-renderAttribution("position_based");
+renderAttribution("markov");
+
+// Markov Chain table
+document.querySelector("#markov-table tbody").innerHTML = DATA.markov.map(m => `
+  <tr>
+    <td><strong>${{m.channel}}</strong></td>
+    <td>${{(m.prob_without_channel * 100).toFixed(2)}}%</td>
+    <td><strong>${{(m.removal_effect * 100).toFixed(1)}}%</strong></td>
+    <td>${{m.markov_share_pct.toFixed(1)}}%</td>
+    <td>${{fmtUSD(m.markov_rev)}}</td>
+    <td><strong>${{m.markov_roas.toFixed(2)}}&times;</strong></td>
+  </tr>
+`).join("");
+
+// Elasticity Sensitivity table
+document.querySelector("#sens-table tbody").innerHTML = DATA.sensitivity.map(s => `
+  <tr>
+    <td><strong>${{s.scenario.replace("alpha=", "&alpha;=")}}</strong></td>
+    <td>${{fmtUSD(s.projected_rev_usd)}}</td>
+    <td class="pos">+${{s.rev_lift_pct.toFixed(2)}}%</td>
+    <td><strong>${{s.projected_roas.toFixed(2)}}&times;</strong></td>
+    <td>${{s.lowest_roas_channel}} (${{s.display_ads_roas.toFixed(2)}}&times;)</td>
+  </tr>
+`).join("");
 
 // Budget Reallocation table
 document.querySelector("#realloc-table tbody").innerHTML = DATA.reallocation.map(r => {{
   const cls = r.spend_delta_usd >= 0 ? "pos" : "neg";
-  const sign = r.spend_delta_usd >= 0 ? "+" : "";
+  const sign = r.spend_delta_usd >= 0 ? "+$" : "-$";
   return `
     <tr>
       <td><strong>${{r.channel}}</strong></td>
       <td>${{fmtUSD(r.spend_usd)}}</td>
-      <td class="${{cls}}">${{sign}}${{fmtUSD(r.spend_delta_usd)}}</td>
+      <td class="${{cls}}">${{sign}}${{Math.abs(r.spend_delta_usd).toLocaleString("en-US", {{maximumFractionDigits: 0}})}}</td>
       <td>${{fmtUSD(r.recommended_spend_usd)}}</td>
       <td>${{fmtUSD(r.projected_rev_usd)}}</td>
       <td><strong>${{r.projected_roas.toFixed(2)}}&times;</strong></td>

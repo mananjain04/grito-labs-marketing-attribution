@@ -471,7 +471,13 @@
       "position_based_conv": 261.72,
       "position_based_rev": 61671.88,
       "position_based_roas": 9.49,
-      "position_based_cac": 24.84
+      "position_based_cac": 24.84,
+      "markov_conv": 272.35,
+      "markov_rev": 64281.73,
+      "markov_roas": 9.89,
+      "markov_cac": 23.87,
+      "removal_effect": 0.40388,
+      "markov_share_pct": 17.89
     },
     {
       "channel": "Email Marketing",
@@ -488,7 +494,13 @@
       "position_based_conv": 322.97,
       "position_based_rev": 75174.56,
       "position_based_roas": 7.91,
-      "position_based_cac": 29.41
+      "position_based_cac": 29.41,
+      "markov_conv": 333.84,
+      "markov_rev": 78796.53,
+      "markov_roas": 8.29,
+      "markov_cac": 28.46,
+      "removal_effect": 0.495076,
+      "markov_share_pct": 21.93
     },
     {
       "channel": "Paid Search",
@@ -505,7 +517,13 @@
       "position_based_conv": 446.63,
       "position_based_rev": 106882.41,
       "position_based_roas": 3.82,
-      "position_based_cac": 62.69
+      "position_based_cac": 62.69,
+      "markov_conv": 388.38,
+      "markov_rev": 91667.85,
+      "markov_roas": 3.27,
+      "markov_cac": 72.09,
+      "removal_effect": 0.575946,
+      "markov_share_pct": 25.52
     },
     {
       "channel": "Social Media",
@@ -522,7 +540,13 @@
       "position_based_conv": 300.3,
       "position_based_rev": 70999.03,
       "position_based_roas": 2.84,
-      "position_based_cac": 83.25
+      "position_based_cac": 83.25,
+      "markov_conv": 302.72,
+      "markov_rev": 71450.96,
+      "markov_roas": 2.86,
+      "markov_cac": 82.58,
+      "removal_effect": 0.448924,
+      "markov_share_pct": 19.89
     },
     {
       "channel": "Display Ads",
@@ -539,7 +563,165 @@
       "position_based_conv": 190.38,
       "position_based_rev": 44507.51,
       "position_based_roas": 1.31,
-      "position_based_cac": 178.59
+      "position_based_cac": 178.59,
+      "markov_conv": 224.71,
+      "markov_rev": 53038.32,
+      "markov_roas": 1.56,
+      "markov_cac": 151.31,
+      "removal_effect": 0.333238,
+      "markov_share_pct": 14.76
+    }
+  ],
+  "markov": [
+    {
+      "channel": "Organic Content",
+      "base_conv_prob": 0.338222,
+      "prob_without_channel": 0.201621,
+      "removal_effect": 0.40388,
+      "markov_share_pct": 17.89,
+      "markov_conv": 272.35,
+      "markov_rev": 64281.73,
+      "spend_usd": 6500.06,
+      "markov_roas": 9.89,
+      "markov_cac": 23.87
+    },
+    {
+      "channel": "Email Marketing",
+      "base_conv_prob": 0.338222,
+      "prob_without_channel": 0.170777,
+      "removal_effect": 0.495076,
+      "markov_share_pct": 21.93,
+      "markov_conv": 333.84,
+      "markov_rev": 78796.53,
+      "spend_usd": 9499.94,
+      "markov_roas": 8.29,
+      "markov_cac": 28.46
+    },
+    {
+      "channel": "Paid Search",
+      "base_conv_prob": 0.338222,
+      "prob_without_channel": 0.143424,
+      "removal_effect": 0.575946,
+      "markov_share_pct": 25.52,
+      "markov_conv": 388.38,
+      "markov_rev": 91667.85,
+      "spend_usd": 28000.01,
+      "markov_roas": 3.27,
+      "markov_cac": 72.09
+    },
+    {
+      "channel": "Social Media",
+      "base_conv_prob": 0.338222,
+      "prob_without_channel": 0.186386,
+      "removal_effect": 0.448924,
+      "markov_share_pct": 19.89,
+      "markov_conv": 302.72,
+      "markov_rev": 71450.96,
+      "spend_usd": 24999.99,
+      "markov_roas": 2.86,
+      "markov_cac": 82.58
+    },
+    {
+      "channel": "Display Ads",
+      "base_conv_prob": 0.338222,
+      "prob_without_channel": 0.225514,
+      "removal_effect": 0.333238,
+      "markov_share_pct": 14.76,
+      "markov_conv": 224.71,
+      "markov_rev": 53038.32,
+      "spend_usd": 34000.01,
+      "markov_roas": 1.56,
+      "markov_cac": 151.31
+    }
+  ],
+  "transition_matrix": [
+    {
+      "from_state": "(start)",
+      "(start)": 0.0,
+      "Display Ads": 0.238,
+      "Email Marketing": 0.0718,
+      "Organic Content": 0.1458,
+      "Paid Search": 0.2093,
+      "Social Media": 0.3351,
+      "(conversion)": 0.0,
+      "(null)": 0.0
+    },
+    {
+      "from_state": "Display Ads",
+      "(start)": 0.0,
+      "Display Ads": 0.0,
+      "Email Marketing": 0.2497,
+      "Organic Content": 0.1811,
+      "Paid Search": 0.2095,
+      "Social Media": 0.1559,
+      "(conversion)": 0.0193,
+      "(null)": 0.1844
+    },
+    {
+      "from_state": "Email Marketing",
+      "(start)": 0.0,
+      "Display Ads": 0.0833,
+      "Email Marketing": 0.0,
+      "Organic Content": 0.1363,
+      "Paid Search": 0.1855,
+      "Social Media": 0.1195,
+      "(conversion)": 0.207,
+      "(null)": 0.2684
+    },
+    {
+      "from_state": "Organic Content",
+      "(start)": 0.0,
+      "Display Ads": 0.0871,
+      "Email Marketing": 0.2155,
+      "Organic Content": 0.0,
+      "Paid Search": 0.1877,
+      "Social Media": 0.1323,
+      "(conversion)": 0.1304,
+      "(null)": 0.2471
+    },
+    {
+      "from_state": "Paid Search",
+      "(start)": 0.0,
+      "Display Ads": 0.0581,
+      "Email Marketing": 0.1571,
+      "Organic Content": 0.1117,
+      "Paid Search": 0.0,
+      "Social Media": 0.1009,
+      "(conversion)": 0.2358,
+      "(null)": 0.3363
+    },
+    {
+      "from_state": "Social Media",
+      "(start)": 0.0,
+      "Display Ads": 0.1002,
+      "Email Marketing": 0.2767,
+      "Organic Content": 0.1677,
+      "Paid Search": 0.1932,
+      "Social Media": 0.0,
+      "(conversion)": 0.037,
+      "(null)": 0.2252
+    },
+    {
+      "from_state": "(conversion)",
+      "(start)": 0.0,
+      "Display Ads": 0.0,
+      "Email Marketing": 0.0,
+      "Organic Content": 0.0,
+      "Paid Search": 0.0,
+      "Social Media": 0.0,
+      "(conversion)": 1.0,
+      "(null)": 0.0
+    },
+    {
+      "from_state": "(null)",
+      "(start)": 0.0,
+      "Display Ads": 0.0,
+      "Email Marketing": 0.0,
+      "Organic Content": 0.0,
+      "Paid Search": 0.0,
+      "Social Media": 0.0,
+      "(conversion)": 0.0,
+      "(null)": 1.0
     }
   ],
   "reconciliation": {
@@ -677,6 +859,47 @@
       "projected_rev_usd": 27140.44,
       "rev_delta_usd": -17367.07,
       "projected_roas": 1.43
+    }
+  ],
+  "sensitivity": [
+    {
+      "scenario": "Conservative (alpha=0.70)",
+      "alpha": 0.7,
+      "total_spend_usd": 103000.01,
+      "baseline_rev_usd": 359235.39,
+      "projected_rev_usd": 412988.05,
+      "rev_lift_usd": 53752.66,
+      "rev_lift_pct": 14.96,
+      "baseline_roas": 3.49,
+      "projected_roas": 4.01,
+      "display_ads_roas": 1.56,
+      "lowest_roas_channel": "Display Ads"
+    },
+    {
+      "scenario": "Base Case (alpha=0.85)",
+      "alpha": 0.85,
+      "total_spend_usd": 103000.01,
+      "baseline_rev_usd": 359235.39,
+      "projected_rev_usd": 428190.53,
+      "rev_lift_usd": 68955.14,
+      "rev_lift_pct": 19.19,
+      "baseline_roas": 3.49,
+      "projected_roas": 4.16,
+      "display_ads_roas": 1.43,
+      "lowest_roas_channel": "Display Ads"
+    },
+    {
+      "scenario": "Optimistic / Linear (alpha=1.00)",
+      "alpha": 1.0,
+      "total_spend_usd": 103000.01,
+      "baseline_rev_usd": 359235.39,
+      "projected_rev_usd": 444810.34,
+      "rev_lift_usd": 85574.95,
+      "rev_lift_pct": 23.82,
+      "baseline_roas": 3.49,
+      "projected_roas": 4.32,
+      "display_ads_roas": 1.31,
+      "lowest_roas_channel": "Display Ads"
     }
   ]
 }

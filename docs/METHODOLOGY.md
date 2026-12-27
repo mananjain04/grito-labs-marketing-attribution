@@ -142,9 +142,51 @@ $$\text{Projected Revenue}_c = \text{Current PB Revenue}_c \times \left(\frac{\t
 
 ---
 
-## 7. Key Assumptions & Limitations
+## 7. Data-Driven Markov Chain Attribution (Removal Effect)
+
+Implemented in `scripts/markov_attribution.py` using exact absorbing Markov chain algebra (**no Monte Carlo sampling noise**):
+- Consecutive duplicate channel repeats are collapsed (`A -> A -> B` → `A -> B`).
+- Transient states (`(start)` + 5 channels) and absorbing states (`(conversion)`, `(null)`) yield $B = (I - Q)^{-1}R$.
+- Baseline conversion probability matches the exact empirical conversion rate: **`33.8222%`** (`1,522 / 4,500`).
+- Removal effect per channel $c$: $RE_c = 1 - \frac{P(\text{conv} \mid -c)}{P(\text{conv})}$.
+
+| Channel | Prob w/o Ch. | Removal Effect | Share (%) | Markov Rev | Markov ROAS | Markov CAC |
+|---|---:|---:|---:|---:|---:|---:|
+| **Organic Content** | 20.16% | 40.39% | 17.89% | $64,281.73 | **9.89×** | $23.87 |
+| **Email Marketing** | 17.08% | 49.51% | 21.93% | $78,796.53 | **8.29×** | $28.46 |
+| **Paid Search** | 14.34% | **57.59%** | 25.52% | $91,667.85 | **3.27×** | $72.09 |
+| **Social Media** | 18.64% | 44.89% | 19.89% | $71,450.96 | **2.86×** | $82.58 |
+| **Display Ads** | 22.55% | 33.32% | 14.76% | $53,038.32 | **1.56×** | $151.31 |
+
+---
+
+## 8. Elasticity Sensitivity Analysis
+
+| Scenario | Elasticity (`α`) | Fixed Budget | Projected Rev | Lift ($) | Lift (%) | Blended ROAS | Lowest-ROAS Channel |
+|---|---:|---:|---:|---:|---:|---:|---|
+| **Conservative** | 0.70 | $103,000.01 | $412,988.05 | +$53,752.66 | +14.96% | 4.01× | Display Ads (1.56×) |
+| **Base Case** | 0.85 | $103,000.01 | $428,190.53 | +$68,955.14 | +19.19% | 4.16× | Display Ads (1.43×) |
+| **Optimistic / Linear** | 1.00 | $103,000.01 | $444,810.34 | +$85,574.95 | +23.82% | 4.32× | Display Ads (1.31×) |
+
+*Robustness finding:* **Display Ads** remains the lowest-ROAS channel under **all 5 attribution models** and **all 3 elasticity scenarios**.
+
+---
+
+## 9. Automated Verification (`pytest`)
+
+`tests/test_integrity.py` runs 7 automated checks verifying:
+- Existence & non-emptiness of all required datasets, outputs, charts, PDF deck, notebook, and dashboard files
+- Zero nulls, zero duplicate IDs, and foreign-key referential integrity in `marketing.db`
+- Exact revenue reconciliation (`$0.00` discrepancy) across **all 5 attribution models**
+- Markov transition matrix row sums (`= 1.0`) and exact baseline probability match
+- Budget neutrality (`SUM(spend_delta) = 0.0`), sensitivity monotonicity, and Display Ads robustness
+- Valid notebook JSON (`nbformat 4.5`) and zero broken image links across all 7 embedded dashboard charts
+
+---
+
+## 10. Key Assumptions & Limitations
 
 1. **Deterministic lookback window:** All recorded touchpoints prior to conversion inside H1 2026 are included; offline/word-of-mouth touchpoints are unobserved.
-2. **Rule-based vs. algorithmic attribution:** Position-Based (40/20/40) is transparent and business-interpretable; as a next step, **Markov Chain removal effects** or **Shapley Value** attribution can validate marginal lift empirically.
-3. **Budget reallocation elasticity:** `α = 0.85` is a conservative assumption; real campaigns should be validated via **geo-holdout or A/B incrementality tests** before committing full shifts.
+2. **June right-censoring:** Simulated user cohorts enter between `2026-01-01` and `2026-06-15`, leaving fewer multi-week journeys completing before `2026-06-30`.
+3. **Rule-based + algorithmic synergy:** Rule-based SQL models provide transparency, while Markov Chain provides data-driven path valuation; Shapley Value scoring and **geo-holdout A/B incrementality tests** are recommended before full live budget commitment.
 4. **Synthetic dataset:** While structurally realistic, numbers should be recalibrated on live Grito Labs CRM/ad-platform logs in production.

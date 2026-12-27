@@ -1,0 +1,4 @@
+scenario,alpha,total_spend_usd,baseline_rev_usd,projected_rev_usd,rev_lift_usd,rev_lift_pct,baseline_roas,projected_roas,display_ads_roas,lowest_roas_channel
+Conservative (alpha=0.70),0.7,103000.01,359235.39,412988.05,53752.66,14.96,3.49,4.01,1.56,Display Ads
+Base Case (alpha=0.85),0.85,103000.01,359235.39,428190.53,68955.14,19.19,3.49,4.16,1.43,Display Ads
+Optimistic / Linear (alpha=1.00),1.0,103000.01,359235.39,444810.34,85574.95,23.82,3.49,4.32,1.31,Display Ads

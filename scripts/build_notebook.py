@@ -40,6 +40,8 @@ def main():
     attr = pd.read_csv(ROOT / "outputs" / "06_attribution_model_comparison.csv")
     rec = pd.read_csv(ROOT / "outputs" / "07_attribution_reconciliation.csv")
     realloc = pd.read_csv(ROOT / "outputs" / "09_budget_reallocation.csv")
+    markov = pd.read_csv(ROOT / "outputs" / "10_markov_attribution.csv")
+    sens = pd.read_csv(ROOT / "outputs" / "12_sensitivity_analysis.csv")
     conn.close()
 
     cells = [
@@ -51,7 +53,9 @@ def main():
             "3. Campaign performance tiering\n"
             "4. Chronologically ordered customer journey path mining\n"
             "5. Multi-touch attribution comparison (`First-Touch`, `Last-Touch`, `Linear`, `Position-Based 40/20/40`) & exact revenue reconciliation\n"
-            "6. Budget-neutral reallocation optimization with diminishing returns (`alpha = 0.85`)\n"
+            "6. Data-driven **Markov Chain attribution** with exact absorbing removal effects\n"
+            "7. Budget-neutral reallocation optimization (`alpha = 0.85`)\n"
+            "8. **Elasticity sensitivity analysis** (`alpha = 0.70, 0.85, 1.00`)\n"
         ),
         code_cell(
             "import sqlite3\nimport pandas as pd\n\nconn = sqlite3.connect('../data/marketing.db')\npd.set_option('display.max_columns', 20)\npd.set_option('display.width', 140)\nprint('Connected to marketing.db successfully.')",
@@ -91,6 +95,17 @@ def main():
             + f"\n\nTotal Fixed Budget: ${realloc['spend_usd'].sum():,.2f}"
             + f"\nCurrent Revenue:    ${realloc['position_based_rev'].sum():,.2f} (ROAS: {realloc['position_based_rev'].sum()/realloc['spend_usd'].sum():.2f}x)"
             + f"\nProjected Revenue:  ${realloc['projected_rev_usd'].sum():,.2f} (ROAS: {realloc['projected_rev_usd'].sum()/realloc['spend_usd'].sum():.2f}x, Lift: +${realloc['projected_rev_usd'].sum()-realloc['position_based_rev'].sum():,.2f} / +{100*(realloc['projected_rev_usd'].sum()-realloc['position_based_rev'].sum())/realloc['position_based_rev'].sum():.2f}%)\n",
+        ),
+        md_cell("## 7. Data-Driven Markov Chain Attribution (Removal Effect)"),
+        code_cell(
+            "markov = pd.read_csv('../outputs/10_markov_attribution.csv')\nprint(markov.to_string(index=False))\nprint(f'\\nTotal Markov Attributed Revenue: ${markov[\"markov_rev\"].sum():,.2f}')",
+            markov.to_string(index=False)
+            + f"\n\nTotal Markov Attributed Revenue: ${markov['markov_rev'].sum():,.2f}\n",
+        ),
+        md_cell("## 8. Elasticity Sensitivity Analysis (`alpha = 0.70, 0.85, 1.00`)"),
+        code_cell(
+            "sens = pd.read_csv('../outputs/12_sensitivity_analysis.csv')\nprint(sens.to_string(index=False))",
+            sens.to_string(index=False) + "\n",
         ),
     ]
 

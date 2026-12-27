@@ -14,6 +14,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mtick
 
+from markov_attribution import compute_markov_attribution
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 SQL_FILE = ROOT / "sql" / "attribution_analysis.sql"
@@ -38,6 +40,7 @@ MODEL_COLORS = {
     "Last-Touch": "#2563EB",
     "Linear": "#0D9488",
     "Position-Based": "#D97706",
+    "Markov Chain": "#0F172A",
 }
 
 plt.rcParams.update({
@@ -115,32 +118,75 @@ def compute_budget_reallocation(attr_df: pd.DataFrame) -> pd.DataFrame:
     return df.sort_values("projected_roas", ascending=False).reset_index(drop=True)
 
 
+def compute_sensitivity_analysis(realloc_df: pd.DataFrame) -> pd.DataFrame:
+    """3-scenario elasticity sensitivity analysis (Conservative, Base, Optimistic)."""
+    scenarios = [
+        ("Conservative (alpha=0.70)", 0.70),
+        ("Base Case (alpha=0.85)", 0.85),
+        ("Optimistic / Linear (alpha=1.00)", 1.00),
+    ]
+    total_spend = float(realloc_df["spend_usd"].sum())
+    base_rev = float(realloc_df["position_based_rev"].sum())
+    rows = []
+    for label, alpha in scenarios:
+        proj_by_ch = realloc_df["position_based_rev"] * (
+            realloc_df["recommended_spend_usd"] / realloc_df["spend_usd"]
+        ) ** alpha
+        proj_roas_by_ch = proj_by_ch / realloc_df["recommended_spend_usd"]
+        lowest_ch = realloc_df.loc[proj_roas_by_ch.idxmin(), "channel"]
+        total_proj = float(proj_by_ch.sum())
+        lift_usd = total_proj - base_rev
+        rows.append({
+            "scenario": label,
+            "alpha": alpha,
+            "total_spend_usd": round(total_spend, 2),
+            "baseline_rev_usd": round(base_rev, 2),
+            "projected_rev_usd": round(total_proj, 2),
+            "rev_lift_usd": round(lift_usd, 2),
+            "rev_lift_pct": round(100.0 * lift_usd / base_rev, 2),
+            "baseline_roas": round(base_rev / total_spend, 2),
+            "projected_roas": round(total_proj / total_spend, 2),
+            "display_ads_roas": round(float(proj_roas_by_ch[realloc_df["channel"] == "Display Ads"].iloc[0]), 2),
+            "lowest_roas_channel": lowest_ch,
+        })
+    return pd.DataFrame(rows)
+
+
 def make_charts(
     kpis_df: pd.DataFrame,
     attr_df: pd.DataFrame,
+    markov_df: pd.DataFrame,
+    tm_df: pd.DataFrame,
     paths_df: pd.DataFrame,
     realloc_df: pd.DataFrame,
+    sens_df: pd.DataFrame,
     monthly_df: pd.DataFrame,
 ):
-    # 1. Attribution Model Revenue Comparison
-    fig, ax = plt.subplots(figsize=(10.5, 5.6))
-    channels = attr_df["channel"].tolist()
+    # Merge Markov revenue onto attr_df for unified 5-model chart
+    attr_5 = attr_df.merge(markov_df[["channel", "markov_rev", "markov_roas"]], on="channel", how="left")
+
+    # 1. Attribution Model Revenue Comparison (5 Models including Markov Chain)
+    fig, ax = plt.subplots(figsize=(11.2, 5.6))
+    channels = attr_5["channel"].tolist()
     x = np.arange(len(channels))
-    w = 0.20
+    w = 0.16
     models = [
         ("First-Touch", "first_touch_rev"),
         ("Last-Touch", "last_touch_rev"),
         ("Linear", "linear_rev"),
         ("Position-Based", "position_based_rev"),
+        ("Markov Chain", "markov_rev"),
     ]
     for i, (label, col) in enumerate(models):
-        bars = ax.bar(x + (i - 1.5) * w, attr_df[col], width=w, label=label, color=MODEL_COLORS[label], edgecolor="white", linewidth=0.5)
+        ax.bar(x + (i - 2.0) * w, attr_5[col], width=w, label=label, color=MODEL_COLORS[label], edgecolor="white", linewidth=0.5)
+    max_rev = max(attr_5[col].max() for _, col in models)
+    ax.set_ylim(0, max_rev * 1.18)
     ax.set_xticks(x)
     ax.set_xticklabels(channels, fontsize=9.5)
     ax.yaxis.set_major_formatter(mtick.StrMethodFormatter("${x:,.0f}"))
-    ax.set_title("Attributed Revenue by Channel Across 4 Attribution Models")
+    ax.set_title("Attributed Revenue by Channel Across 5 Attribution Models (SQL + Markov Chain)")
     ax.set_ylabel("Attributed Revenue (USD)")
-    ax.legend(frameon=True, facecolor="white", ncol=4, loc="upper right")
+    ax.legend(frameon=True, facecolor="white", ncol=5, loc="upper center", fontsize=8.3)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     plt.tight_layout()
@@ -169,6 +215,7 @@ def make_charts(
     for b in bars:
         val = b.get_width()
         ax2.text(val + 1.5, b.get_y() + b.get_height() / 2, f"${val:,.0f}", va="center", fontsize=8.5)
+    ax2.set_xlim(0, order_cac["cac_usd"].max() * 1.16)
     ax2.set_xlabel("Customer Acquisition Cost (USD)")
     ax2.set_title("Last-Touch CAC by Channel")
     ax2.spines["top"].set_visible(False)
@@ -183,6 +230,7 @@ def make_charts(
     bars = ax.barh(top_p["journey_path"], top_p["conversions"], color="#0D9488", height=0.62)
     for b, rev in zip(bars, top_p["total_revenue_usd"]):
         ax.text(b.get_width() + 0.5, b.get_y() + b.get_height() / 2, f"{int(b.get_width())}  (${rev:,.0f})", va="center", fontsize=8.5)
+    ax.set_xlim(0, top_p["conversions"].max() * 1.24)
     ax.set_xlabel("Conversions")
     ax.set_title("Top 10 High-Impact Converting Customer Journey Paths")
     ax.spines["top"].set_visible(False)
@@ -242,6 +290,69 @@ def make_charts(
     plt.savefig(CHARTS_DIR / "05_monthly_trend.png", dpi=160)
     plt.close()
 
+    # 6. Markov Chain Removal Effect & Transition Matrix Heatmap
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 5.0), gridspec_kw={"width_ratios": [1.0, 1.35]})
+    m_ord = markov_df.sort_values("removal_effect", ascending=True)
+    m_colors = [PALETTE[c] for c in m_ord["channel"]]
+    bars = ax1.barh(m_ord["channel"], m_ord["removal_effect"] * 100.0, color=m_colors, height=0.55)
+    for b, sh in zip(bars, m_ord["markov_share_pct"]):
+        val = b.get_width()
+        ax1.text(val + 0.8, b.get_y() + b.get_height() / 2, f"{val:.1f}% ({sh:.1f}% share)", va="center", fontsize=8.3)
+    ax1.set_xlim(0, 78)
+    ax1.set_xlabel("Removal Effect (% drop in conversion prob.)")
+    ax1.set_title("Markov Removal Effect by Channel")
+    ax1.spines["top"].set_visible(False)
+    ax1.spines["right"].set_visible(False)
+
+    # Heatmap of active transient -> all (exclude absorbing self-loop rows)
+    tm_sub = tm_df.drop(index=["(conversion)", "(null)"], errors="ignore")
+    mat = tm_sub.values
+    im = ax2.imshow(mat, cmap="Blues", aspect="auto", vmin=0, vmax=0.4)
+    ax2.set_xticks(np.arange(len(tm_sub.columns)))
+    ax2.set_xticklabels([c.replace(" Marketing", "").replace(" Content", "") for c in tm_sub.columns], rotation=28, ha="right", fontsize=8)
+    ax2.set_yticks(np.arange(len(tm_sub.index)))
+    ax2.set_yticklabels([r.replace(" Marketing", "").replace(" Content", "") for r in tm_sub.index], fontsize=8)
+    for r_i in range(mat.shape[0]):
+        for c_i in range(mat.shape[1]):
+            v = mat[r_i, c_i]
+            if v >= 0.01:
+                ax2.text(c_i, r_i, f"{v:.2f}", ha="center", va="center", fontsize=7.2, color="white" if v > 0.22 else "#0F172A")
+    ax2.grid(False)
+    ax2.set_title("Markov Transition Probability Matrix")
+    fig.colorbar(im, ax=ax2, fraction=0.038, pad=0.02)
+    plt.tight_layout()
+    plt.savefig(CHARTS_DIR / "06_markov_removal_effect.png", dpi=160)
+    plt.close()
+
+    # 7. Elasticity Sensitivity Analysis (3 Scenarios)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.7))
+    labels = ["Baseline\n(Current)", "Conservative\n(alpha=0.70)", "Base Case\n(alpha=0.85)", "Optimistic\n(alpha=1.00)"]
+    revs = [float(sens_df["baseline_rev_usd"].iloc[0])] + sens_df["projected_rev_usd"].tolist()
+    roas_vals = [float(sens_df["baseline_roas"].iloc[0])] + sens_df["projected_roas"].tolist()
+    bar_cols = ["#94A3B8", "#D97706", "#2563EB", "#16A34A"]
+
+    b1 = ax1.bar(labels, revs, color=bar_cols, width=0.58)
+    for b in b1:
+        ax1.text(b.get_x() + b.get_width() / 2, b.get_height() + 5000, f"${b.get_height():,.0f}", ha="center", fontsize=8.5, fontweight="bold")
+    ax1.set_ylim(0, max(revs) * 1.18)
+    ax1.yaxis.set_major_formatter(mtick.StrMethodFormatter("${x:,.0f}"))
+    ax1.set_title("Projected Total Revenue")
+    ax1.set_ylabel("Total Revenue (USD)")
+    ax1.spines["top"].set_visible(False)
+    ax1.spines["right"].set_visible(False)
+
+    b2 = ax2.bar(labels, roas_vals, color=bar_cols, width=0.58)
+    for b in b2:
+        ax2.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.08, f"{b.get_height():.2f}x", ha="center", fontsize=9, fontweight="bold")
+    ax2.set_ylim(0, max(roas_vals) * 1.22)
+    ax2.set_title("Blended ROAS (Fixed Budget)")
+    ax2.set_ylabel("Blended ROAS (Revenue / Spend)")
+    ax2.spines["top"].set_visible(False)
+    ax2.spines["right"].set_visible(False)
+    plt.tight_layout()
+    plt.savefig(CHARTS_DIR / "07_sensitivity_analysis.png", dpi=160)
+    plt.close()
+
 
 def main():
     print("=== 1. Generating dataset ===")
@@ -270,9 +381,19 @@ def main():
         assert diff < 0.05, f"Reconciliation failed for {col}: {rec[col]} vs {actual}"
     print(f"  [PASS] All 4 models reconcile to actual total revenue: ${actual:,.2f}")
 
-    print("=== 5. Computing budget reallocation ===")
+    print("=== 5. Running Markov Chain attribution ===")
+    markov_df, tm_df = compute_markov_attribution(db_path)
+    markov_df.to_csv(OUT_DIR / "10_markov_attribution.csv", index=False)
+    tm_df.to_csv(OUT_DIR / "11_markov_transition_matrix.csv")
+    markov_diff = abs(float(markov_df["markov_rev"].sum()) - actual)
+    assert markov_diff < 0.05, f"Markov reconciliation failed: diff={markov_diff}"
+    print(f"  [PASS] Markov Chain reconciles to ${actual:,.2f} (diff=${markov_diff:.2f})")
+
+    print("=== 6. Computing budget reallocation & sensitivity analysis ===")
     realloc_df = compute_budget_reallocation(results["06_attribution_model_comparison"])
     realloc_df.to_csv(OUT_DIR / "09_budget_reallocation.csv", index=False)
+    sens_df = compute_sensitivity_analysis(realloc_df)
+    sens_df.to_csv(OUT_DIR / "12_sensitivity_analysis.csv", index=False)
     cur_rev = realloc_df["position_based_rev"].sum()
     proj_rev = realloc_df["projected_rev_usd"].sum()
     lift_usd = proj_rev - cur_rev
@@ -280,18 +401,29 @@ def main():
     total_spend = realloc_df["spend_usd"].sum()
     print(f"  Total Budget (fixed): ${total_spend:,.2f}")
     print(f"  Current Revenue: ${cur_rev:,.2f} (Blended ROAS: {cur_rev / total_spend:.2f}x)")
-    print(f"  Projected Revenue: ${proj_rev:,.2f} (Blended ROAS: {proj_rev / total_spend:.2f}x, +{lift_pct:.2f}% / +${lift_usd:,.2f})")
+    print(f"  Base Case Projected (alpha=0.85): ${proj_rev:,.2f} (ROAS: {proj_rev / total_spend:.2f}x, +{lift_pct:.2f}%)")
+    for srow in sens_df.itertuples(index=False):
+        print(f"    - {srow.scenario}: ${srow.projected_rev_usd:,.2f} (+{srow.rev_lift_pct:.2f}%), ROAS={srow.projected_roas:.2f}x, lowest={srow.lowest_roas_channel} ({srow.display_ads_roas:.2f}x)")
 
-    print("=== 6. Generating charts ===")
+    print("=== 7. Generating charts ===")
     make_charts(
         results["02_channel_kpis"],
         results["06_attribution_model_comparison"],
+        markov_df,
+        tm_df,
         results["04_top_conversion_paths"],
         realloc_df,
+        sens_df,
         results["08_monthly_trends"],
     )
 
-    print("=== 7. Exporting dashboard/data.json ===")
+    print("=== 8. Exporting dashboard/data.json ===")
+    # Merge Markov columns onto attribution rows so dashboard model switcher supports all 5 models cleanly
+    attr_merged = results["06_attribution_model_comparison"].merge(
+        markov_df[["channel", "markov_conv", "markov_rev", "markov_roas", "markov_cac", "removal_effect", "markov_share_pct"]],
+        on="channel",
+        how="left",
+    )
     summary = {
         "total_users": int(pd.read_csv(DATA_DIR / "customers.csv").shape[0]),
         "total_touchpoints": int(pd.read_csv(DATA_DIR / "touchpoints.csv").shape[0]),
@@ -313,10 +445,13 @@ def main():
         "campaign_performance": results["03_campaign_performance"].to_dict(orient="records"),
         "top_paths": results["04_top_conversion_paths"].to_dict(orient="records"),
         "journey_lengths": results["05_journey_length_distribution"].to_dict(orient="records"),
-        "attribution": results["06_attribution_model_comparison"].to_dict(orient="records"),
+        "attribution": attr_merged.to_dict(orient="records"),
+        "markov": markov_df.to_dict(orient="records"),
+        "transition_matrix": tm_df.reset_index().to_dict(orient="records"),
         "reconciliation": results["07_attribution_reconciliation"].to_dict(orient="records")[0],
         "monthly_trends": results["08_monthly_trends"].to_dict(orient="records"),
         "reallocation": realloc_df.to_dict(orient="records"),
+        "sensitivity": sens_df.to_dict(orient="records"),
     }
     (DASH_DIR / "data.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
     print("=== DONE ===")

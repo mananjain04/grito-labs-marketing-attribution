@@ -105,11 +105,11 @@ def build():
     story.append(Spacer(1, 0.25 * inch))
     cover_meta = Table(
         [
-            [Paragraph("DATA SCOPE", kpi_label), Paragraph("SQL STACK", kpi_label), Paragraph("MODELS COMPARED", kpi_label), Paragraph("PROJECTED LIFT", kpi_label)],
+            [Paragraph("DATA SCOPE", kpi_label), Paragraph("STACK &amp; TESTS", kpi_label), Paragraph("MODELS COMPARED", kpi_label), Paragraph("PROJECTED LIFT", kpi_label)],
             [Paragraph(f"{s['total_users']:,} Users · {s['total_touchpoints']:,} Touches", kpi_sub),
-             Paragraph("SQLite 3.50 (CTEs + Windows)", kpi_sub),
-             Paragraph("FT · LT · Linear · Pos-Based", kpi_sub),
-             Paragraph(f"+{s['revenue_lift_pct']:.2f}% Rev (Fixed Budget)", kpi_sub)],
+             Paragraph("SQLite 3.50 · Python · pytest", kpi_sub),
+             Paragraph("FT · LT · Linear · PB · Markov", kpi_sub),
+             Paragraph(f"+14.96% to +23.82% (Fixed)", kpi_sub)],
         ],
         colWidths=[2.45 * inch] * 4,
     )
@@ -122,7 +122,11 @@ def build():
     ]))
     story.append(cover_meta)
     story.append(Spacer(1, 0.9 * inch))
-    story.append(Paragraph("Prepared by: Manan Jain  |  GitHub: github.com/mananjain04/grito-labs-marketing-attribution", muted_style))
+    story.append(Paragraph(
+        "Prepared by: Manan Jain  |  Repo: github.com/mananjain04/grito-labs-marketing-attribution  |  "
+        "Live Dashboard: mananjain04.github.io/grito-labs-marketing-attribution/dashboard/",
+        muted_style,
+    ))
     story.append(PageBreak())
 
     # ── Slide 2: Executive Summary ────────────────────────────────────────────
@@ -158,7 +162,7 @@ def build():
     bullets = [
         ("<b>Problem:</b> Traditional Last-Touch attribution credits only the final click before conversion, making upper-funnel discovery look unprofitable and starving future demand.",),
         ("<b>Core Finding:</b> <b>Social Media</b> appears weak under Last-Touch (<b>0.97x ROAS</b>) but drives the largest first-touch acquisition volume (<b>4.64x FT ROAS</b>, 494 first-touch conversions). <b>Display Ads</b> underperforms across all models (<b>1.31x Position-Based ROAS</b>, $178.59 PB CAC).",),
-        ("<b>Reconciliation Guarantee:</b> All 4 SQL attribution models (First-Touch, Last-Touch, Linear, Position-Based 40/20/40) sum identically to <b>$359,235.39</b> actual revenue ($0.00 discrepancy).",),
+        ("<b>Reconciliation Guarantee:</b> All 5 attribution models (First-Touch, Last-Touch, Linear, Position-Based 40/20/40, and data-driven Markov Chain) sum identically to <b>$359,235.39</b> actual revenue ($0.00 discrepancy, verified via <code>pytest</code>).",),
         ("<b>Recommendation:</b> Execute a budget-neutral shift of <b>$15,000</b> from Display Ads and <b>$2,000</b> from Social Media into <b>Paid Search (+$7.5k)</b>, <b>Email (+$5k)</b>, and <b>Organic (+$4.5k)</b>. Under conservative diminishing returns (alpha = 0.85), revenue rises by <b>+$68,955.15 (+19.19%)</b>.",),
     ]
     for (b,) in bullets:
@@ -188,27 +192,43 @@ def build():
     story.append(Image(str(CHARTS / "02_roas_and_cac.png"), width=9.6 * inch, height=4.09 * inch))
     story.append(PageBreak())
 
-    # ── Slide 4: Multi-Touch Attribution Comparison ───────────────────────────
+    # ── Slide 4: Multi-Touch Attribution Comparison (5 Models) ───────────────
     story.append(Paragraph("03  ·  ATTRIBUTION MODEL COMPARISON", kicker_style))
-    story.append(Paragraph("Comparing First-Touch, Last-Touch, Linear &amp; Position-Based (40/20/40)", h1_style))
+    story.append(Paragraph("Comparing 4 SQL Rule-Based Models + Data-Driven Markov Chain", h1_style))
     story.append(Spacer(1, 0.08 * inch))
-    attr_rows = [["Channel", "Spend", "FT Rev", "FT ROAS", "LT Rev", "LT ROAS", "Lin Rev", "Lin ROAS", "PB Rev", "PB ROAS", "PB CAC"]]
+    attr_rows = [["Channel", "Spend", "FT ROAS", "LT ROAS", "Lin ROAS", "PB Rev", "PB ROAS", "Markov Rev", "Markov ROAS", "Markov CAC"]]
     for a in DATA["attribution"]:
         attr_rows.append([
-            a["channel"], f"${a['spend_usd']:,.0f}", f"${a['first_touch_rev']:,.0f}", f"{a['first_touch_roas']:.2f}x",
-            f"${a['last_touch_rev']:,.0f}", f"{a['last_touch_roas']:.2f}x", f"${a['linear_rev']:,.0f}", f"{a['linear_roas']:.2f}x",
-            f"${a['position_based_rev']:,.0f}", f"{a['position_based_roas']:.2f}x", f"${a['position_based_cac']:.2f}",
+            a["channel"], f"${a['spend_usd']:,.0f}", f"{a['first_touch_roas']:.2f}x", f"{a['last_touch_roas']:.2f}x",
+            f"{a['linear_roas']:.2f}x", f"${a['position_based_rev']:,.0f}", f"{a['position_based_roas']:.2f}x",
+            f"${a['markov_rev']:,.0f}", f"{a['markov_roas']:.2f}x", f"${a['markov_cac']:.2f}",
         ])
-    story.append(make_table(attr_rows, [1.35*inch, 0.82*inch, 0.86*inch, 0.72*inch, 0.86*inch, 0.72*inch, 0.86*inch, 0.72*inch, 0.88*inch, 0.74*inch, 0.78*inch], highlight_col=9))
+    story.append(make_table(attr_rows, [1.4*inch, 0.85*inch, 0.78*inch, 0.78*inch, 0.78*inch, 0.95*inch, 0.82*inch, 0.98*inch, 0.92*inch, 0.92*inch], highlight_col=8))
     story.append(Spacer(1, 0.14 * inch))
-    story.append(Image(str(CHARTS / "01_attribution_comparison.png"), width=9.4 * inch, height=4.2 * inch))
+    story.append(Image(str(CHARTS / "01_attribution_comparison.png"), width=8.6 * inch, height=4.3 * inch))
     story.append(PageBreak())
 
-    # ── Slide 5: Customer Journey Paths ───────────────────────────────────────
-    story.append(Paragraph("04  ·  CUSTOMER JOURNEY PATH ANALYSIS", kicker_style))
+    # ── Slide 5: Markov Chain Removal Effect & Transition Matrix ─────────────
+    story.append(Paragraph("04  ·  DATA-DRIVEN MARKOV CHAIN ATTRIBUTION", kicker_style))
+    story.append(Paragraph("Removal Effects Confirm Paid Search, Email &amp; Social Drive Conversion", h1_style))
+    story.append(Spacer(1, 0.08 * inch))
+    m_rows = [["Channel", "Base Conv. Prob.", "Prob. w/o Channel", "Removal Effect", "Share (%)", "Attributed Conv.", "Markov Rev", "Markov ROAS"]]
+    for m in DATA["markov"]:
+        m_rows.append([
+            m["channel"], f"{m['base_conv_prob']*100:.2f}%", f"{m['prob_without_channel']*100:.2f}%",
+            f"{m['removal_effect']*100:.2f}%", f"{m['markov_share_pct']:.2f}%", f"{m['markov_conv']:.1f}",
+            f"${m['markov_rev']:,.2f}", f"{m['markov_roas']:.2f}x",
+        ])
+    story.append(make_table(m_rows, [1.45*inch, 1.15*inch, 1.2*inch, 1.15*inch, 0.85*inch, 1.15*inch, 1.15*inch, 1.0*inch], highlight_col=3))
+    story.append(Spacer(1, 0.12 * inch))
+    story.append(Image(str(CHARTS / "06_markov_removal_effect.png"), width=9.6 * inch, height=3.93 * inch))
+    story.append(PageBreak())
+
+    # ── Slide 6: Customer Journey Paths ───────────────────────────────────────
+    story.append(Paragraph("05  ·  CUSTOMER JOURNEY PATH ANALYSIS", kicker_style))
     story.append(Paragraph("Social Media &amp; Display Open the Funnel; Paid Search &amp; Email Close It", h1_style))
     story.append(Spacer(1, 0.08 * inch))
-    story.append(Image(str(CHARTS / "03_top_journey_paths.png"), width=9.6 * inch, height=4.6 * inch))
+    story.append(Image(str(CHARTS / "03_top_journey_paths.png"), width=9.4 * inch, height=4.83 * inch))
     story.append(Spacer(1, 0.1 * inch))
     story.append(Paragraph(
         "<b>SQL Technique:</b> Paths extracted using SQLite 3.50 <code>STRING_AGG(channel, ' -> ' ORDER BY timestamp, touchpoint_id)</code> "
@@ -217,36 +237,63 @@ def build():
     ))
     story.append(PageBreak())
 
-    # ── Slide 6: Budget Reallocation & Projected Lift ─────────────────────────
-    story.append(Paragraph("05  ·  BUDGET REALLOCATION STRATEGY", kicker_style))
+    # ── Slide 7: Budget Reallocation & Projected Lift ─────────────────────────
+    story.append(Paragraph("06  ·  BUDGET REALLOCATION STRATEGY", kicker_style))
     story.append(Paragraph("Budget-Neutral Optimization: +$68,955.15 Revenue (+19.19%) at Fixed Spend", h1_style))
     story.append(Spacer(1, 0.08 * inch))
-    r_rows = [["Channel", "Current Spend", "Shift", "Recommended Spend", "Current PB Rev", "Projected Rev (alpha=0.85)", "Rev Delta", "Proj. ROAS"]]
+    r_rows = [["Channel", "Current Spend", "Shift", "Rec. Spend", "Current PB Rev", "Proj. Rev (a=0.85)", "Rev Delta", "Proj. ROAS"]]
     for r in DATA["reallocation"]:
-        sign = "+" if r["spend_delta_usd"] >= 0 else ""
-        rsign = "+" if r["rev_delta_usd"] >= 0 else ""
+        d_str = f"+${r['spend_delta_usd']:,.0f}" if r["spend_delta_usd"] >= 0 else f"-${abs(r['spend_delta_usd']):,.0f}"
+        rd_str = f"+${r['rev_delta_usd']:,.2f}" if r["rev_delta_usd"] >= 0 else f"-${abs(r['rev_delta_usd']):,.2f}"
         r_rows.append([
-            r["channel"], f"${r['spend_usd']:,.2f}", f"{sign}${r['spend_delta_usd']:,.0f}",
+            r["channel"], f"${r['spend_usd']:,.2f}", d_str,
             f"${r['recommended_spend_usd']:,.2f}", f"${r['position_based_rev']:,.2f}",
-            f"${r['projected_rev_usd']:,.2f}", f"{rsign}${r['rev_delta_usd']:,.2f}", f"{r['projected_roas']:.2f}x",
+            f"${r['projected_rev_usd']:,.2f}", rd_str, f"{r['projected_roas']:.2f}x",
         ])
-    story.append(make_table(r_rows, [1.35*inch, 1.05*inch, 0.9*inch, 1.25*inch, 1.15*inch, 1.5*inch, 1.05*inch, 0.9*inch], highlight_col=7))
+    story.append(make_table(r_rows, [1.35*inch, 1.1*inch, 0.9*inch, 1.1*inch, 1.25*inch, 1.45*inch, 1.1*inch, 0.9*inch], highlight_col=7))
     story.append(Spacer(1, 0.14 * inch))
-    story.append(Image(str(CHARTS / "04_budget_reallocation.png"), width=9.6 * inch, height=4.05 * inch))
+    story.append(Image(str(CHARTS / "04_budget_reallocation.png"), width=9.6 * inch, height=4.09 * inch))
     story.append(PageBreak())
 
-    # ── Slide 7: Monthly Trend & 30/60/90 Roadmap ─────────────────────────────
-    story.append(Paragraph("06  ·  EXECUTION ROADMAP &amp; VALIDATION", kicker_style))
+    # ── Slide 8: Elasticity Sensitivity Analysis ──────────────────────────────
+    story.append(Paragraph("07  ·  ELASTICITY SENSITIVITY ANALYSIS", kicker_style))
+    story.append(Paragraph("Reallocation Remains Highly Profitable Across All Elasticity Scenarios", h1_style))
+    story.append(Spacer(1, 0.08 * inch))
+    s_rows = [["Scenario", "Alpha", "Fixed Budget", "Baseline Rev", "Projected Rev", "Lift ($)", "Lift (%)", "Proj. ROAS", "Lowest Ch."]]
+    for sc in DATA["sensitivity"]:
+        s_rows.append([
+            sc["scenario"], f"{sc['alpha']:.2f}", f"${sc['total_spend_usd']:,.2f}", f"${sc['baseline_rev_usd']:,.2f}",
+            f"${sc['projected_rev_usd']:,.2f}", f"+${sc['rev_lift_usd']:,.2f}", f"+{sc['rev_lift_pct']:.2f}%",
+            f"{sc['projected_roas']:.2f}x", f"{sc['lowest_roas_channel']} ({sc['display_ads_roas']:.2f}x)",
+        ])
+    story.append(make_table(s_rows, [1.9*inch, 0.55*inch, 1.0*inch, 1.0*inch, 1.05*inch, 0.95*inch, 0.72*inch, 0.8*inch, 1.5*inch], highlight_col=7))
+    story.append(Spacer(1, 0.14 * inch))
+    story.append(Image(str(CHARTS / "07_sensitivity_analysis.png"), width=9.6 * inch, height=4.03 * inch))
+    story.append(Spacer(1, 0.08 * inch))
+    story.append(Paragraph(
+        "<b>Robustness Conclusion:</b> Even under conservative diminishing returns (alpha=0.70), revenue increases by +$53,752.66 (+14.96%), "
+        "and <b>Display Ads</b> stays the lowest-ROAS channel under every scenario and every attribution model.",
+        muted_style,
+    ))
+    story.append(PageBreak())
+
+    # ── Slide 9: Monthly Trend & 30/60/90 Roadmap ─────────────────────────────
+    story.append(Paragraph("08  ·  EXECUTION ROADMAP &amp; VALIDATION", kicker_style))
     story.append(Paragraph("Monthly Trends &amp; 30 / 60 / 90-Day Implementation Plan", h1_style))
     story.append(Spacer(1, 0.08 * inch))
-    story.append(Image(str(CHARTS / "05_monthly_trend.png"), width=8.6 * inch, height=3.85 * inch))
-    story.append(Spacer(1, 0.18 * inch))
+    story.append(Image(str(CHARTS / "05_monthly_trend.png"), width=8.6 * inch, height=4.16 * inch))
+    story.append(Spacer(1, 0.05 * inch))
+    story.append(Paragraph(
+        "<i>Note: June revenue reflects right-censoring (simulated cohorts enter Jan 1–Jun 15, leaving fewer multi-week journeys closing before Jun 30).</i>",
+        muted_style,
+    ))
+    story.append(Spacer(1, 0.1 * inch))
     plan_tbl = Table(
         [
-            [Paragraph("DAYS 1–30: REALLOCATE", kpi_label), Paragraph("DAYS 31–60: TEST &amp; OPTIMIZE", kpi_label), Paragraph("DAYS 61–90: SCALE ALGORITHMIC", kpi_label)],
+            [Paragraph("DAYS 1–30: REALLOCATE", kpi_label), Paragraph("DAYS 31–60: TEST &amp; OPTIMIZE", kpi_label), Paragraph("DAYS 61–90: CALIBRATE &amp; SCALE", kpi_label)],
             [Paragraph("• Shift $15k from Display Ads to Paid Search (+$7.5k), Email (+$5k), Organic (+$4.5k).<br/>• Standardize UTMs &amp; server-side conversion tracking.", body_style),
              Paragraph("• Run geo-holdout / A/B incrementality tests on trimmed Display &amp; scaled Email.<br/>• Retarget Social Media first-touch visitors (4.64x FT ROAS).", body_style),
-             Paragraph("• Upgrade to data-driven <b>Markov Chain</b> &amp; <b>Shapley Value</b> attribution on live CRM logs.<br/>• Benchmark monthly ROAS vs. <b>4.16x</b> target.", body_style)],
+             Paragraph("• Recalibrate the <b>Markov Chain</b> model on live CRM logs &amp; validate via <b>Shapley Value</b>.<br/>• Track ROAS vs. <b>4.01x–4.32x</b> target range.", body_style)],
         ],
         colWidths=[3.15 * inch] * 3,
     )
