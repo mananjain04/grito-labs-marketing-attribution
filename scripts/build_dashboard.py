@@ -195,9 +195,9 @@ html = f"""<!DOCTYPE html>
           <thead>
             <tr>
               <th>Scenario</th>
-              <th>Projected Rev</th>
+              <th>Proj. Rev</th>
               <th>Lift</th>
-              <th>Blended ROAS</th>
+              <th>ROAS</th>
               <th>Lowest Ch.</th>
             </tr>
           </thead>
@@ -458,7 +458,7 @@ document.querySelector("#markov-table tbody").innerHTML = DATA.markov.map(m => `
 // Elasticity Sensitivity table
 document.querySelector("#sens-table tbody").innerHTML = DATA.sensitivity.map(s => `
   <tr>
-    <td><strong>${{s.scenario.replace("alpha=", "&alpha;=")}}</strong></td>
+    <td><strong>${{s.scenario.replace(" / Linear", "").replace("alpha=", "&alpha;=")}}</strong></td>
     <td>${{fmtUSD(s.projected_rev_usd)}}</td>
     <td class="pos">+${{s.rev_lift_pct.toFixed(2)}}%</td>
     <td><strong>${{s.projected_roas.toFixed(2)}}&times;</strong></td>
